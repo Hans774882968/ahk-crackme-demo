@@ -16,6 +16,9 @@ XXTEA_KEY_STR := "114514Tea1919Key"
 AES_KEY_STR := "1919Aes114514Key"
 AES_IV_STR := "1919810Aes1145Iv"
 DLL_PATH := A_ScriptDir "\utils.dll"
+JPG_SAVE_PATH := "hans7_wallpaper.jpg"
+CONFIG_DAT_PATH := A_ScriptDir . "\config.dat"
+CONFIG_AES_KEY := "114514Aes9810Key"
 
 if !DllCall("LoadLibrary", "Str", DLL_PATH, "Ptr") {
     MsgBox("加载 " DLL_PATH " 失败`n", "AHK Crackme - 错误", "Icon!")
@@ -57,7 +60,22 @@ VerifySerial(*) {
 
         ; 这里 = 不区分大小写，而我在这里期望区分大小写
         if (computedSerial == serial) {
-            MsgBox("验证成功！欢迎使用本软件。", "AHK Crackme - 成功", "Iconi")
+            claimRewardResult := MsgBox("注册成功！恭喜你获得神秘礼品！你要现在领取吗？"
+                , "AHK Crackme - 成功"
+                , "OKCancel Iconi")
+
+            if (claimRewardResult != "OK") {
+                return
+            }
+
+            try {
+                if !FileExist(JPG_SAVE_PATH) {
+                    DecryptConfig(CONFIG_DAT_PATH, CONFIG_AES_KEY, JPG_SAVE_PATH)
+                }
+                Run(JPG_SAVE_PATH)
+            } catch as e {
+                MsgBox("壁纸解锁过程出错: " . e.Message, "AHK Crackme - 错误", "Icon!")
+            }
         } else {
             MsgBox("序列号无效！", "AHK Crackme - 失败", "Icon!")
         }
@@ -118,6 +136,62 @@ XXTEA_Encrypt(dataBytes, keyBytes) {
         XXTEA_AppendUInt32(out, val)
     }
     return out
+}
+
+; 把 config.dat 解密到输出文件
+;   cfgPath     : config.dat 路径
+;   keyStr      : 16 字节密钥（字符串形式）
+;   outPath     : 输出 jpg 路径
+DecryptConfig(cfgPath, keyStr, outPath) {
+    f := FileOpen(cfgPath, "r")
+    if !f {
+        throw ValueError("无法打开 " . cfgPath)
+    }
+    cfgLen := f.Length
+    cfgBuf := Buffer(cfgLen)
+    try {
+        f.RawRead(cfgBuf, cfgLen)
+        f.Close()
+    } catch as e {
+        throw ValueError("config.dat 数据不合法，读取失败qwq")
+    }
+
+    keyBytes := StringToBytes(keyStr, "UTF-8")
+    if (keyBytes.Length != 16) {
+        throw ValueError("密钥必须 16 字节，当前 " . keyBytes.Length)
+    }
+    keyBuf := Buffer(16)
+    loop 16 {
+        NumPut("UChar", keyBytes[A_Index], keyBuf, A_Index - 1)
+    }
+
+    maxOut := cfgLen - 32
+    outBuf := Buffer(maxOut)
+
+    ret := DllCall(DLL_PATH "\config_decrypt"
+        , "Ptr", cfgBuf.Ptr, "Int", cfgLen
+        , "Ptr", keyBuf.Ptr
+        , "Ptr", outBuf.Ptr, "Int", maxOut
+        , "Int")
+
+    if (ret < 0) {
+        msg := ""
+        switch ret {
+            case -1: msg := "文件太小"
+            case -2: msg := "magic 不对（文件被破坏或不是 hctf 格式）"
+            case -3: msg := "密文长度非法"
+            case -4: msg := "输出缓冲区不足"
+            case -5: msg := "PKCS7 填充非法（密钥错误？）"
+            default: msg := "未知错误 " . ret
+        }
+        throw ValueError("config_decrypt 失败: " . msg)
+    }
+
+    fo := FileOpen(outPath, "w")
+    fo.RawWrite(outBuf, ret)
+    fo.Close()
+
+    return ret
 }
 
 XXTEA_EncryptInPlace(v, k) {

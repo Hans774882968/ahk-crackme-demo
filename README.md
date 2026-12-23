@@ -19,7 +19,7 @@
 可能qwen老师降智了，写出的TEA加密代码有问题（后面再介绍怎么解决的），但是它给的AES调用方案我认为还不错，这里简单介绍下：
 
 1. 找到一个用c语言实现AES加密算法的开源项目 https://github.com/kokke/tiny-AES-C 复制它的`aes.h, aes.c`进项目
-2. cython进行简单调用（`utils.pyx`），并编写`setup.py`把cython代码编译为dll。编译命令：`python setup.py build_ext --inplace`。编译产物有：`utils.h, utils_api.h, utils.c`，build文件夹和我们想要的pyd文件，把`.pyd`重命名为`.dll`即可
+2. cython进行简单调用（`utils.pyx`），并编写`setup.py`把cython代码编译为dll。编译命令：`python setup.py build_ext --inplace`。编译产物有：`utils.h, utils_api.h, utils.c`，build文件夹和我们想要的pyd文件`utils.cp310-win_amd64.pyd`，把`.pyd`重命名为`.dll`即可
 3. 在AHK中调用这个dll
 
 `setup.py`初版代码：

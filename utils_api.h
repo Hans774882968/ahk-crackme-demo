@@ -10,6 +10,8 @@
 
 static int (*__pyx_api_f_5utils_aes_cbc_encrypt)(uint8_t *, int, uint8_t *, uint8_t *, uint8_t *) = 0;
 #define aes_cbc_encrypt __pyx_api_f_5utils_aes_cbc_encrypt
+static int (*__pyx_api_f_5utils_config_decrypt)(uint8_t *, int, uint8_t *, uint8_t *, int) = 0;
+#define config_decrypt __pyx_api_f_5utils_config_decrypt
 static int __Pyx_ImportFunction_3_3_2(PyObject *module, const char *funcname, void (**f)(void), const char *sig);
 
 #ifndef __PYX_HAVE_RT_ImportFromPxd_3_3_2
@@ -82,6 +84,7 @@ static int import_utils(void) {
   module = PyImport_ImportModule("utils");
   if (!module) goto bad;
   if (__Pyx_ImportFunction_3_3_2(module, "aes_cbc_encrypt", (void (**)(void))&__pyx_api_f_5utils_aes_cbc_encrypt, "int (uint8_t *, int, uint8_t *, uint8_t *, uint8_t *)") < 0) goto bad;
+  if (__Pyx_ImportFunction_3_3_2(module, "config_decrypt", (void (**)(void))&__pyx_api_f_5utils_config_decrypt, "int (uint8_t *, int, uint8_t *, uint8_t *, int)") < 0) goto bad;
   Py_DECREF(module); module = 0;
   return 0;
   bad:

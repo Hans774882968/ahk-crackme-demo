@@ -1,3 +1,4 @@
 LIBRARY utils
 EXPORTS
     aes_cbc_encrypt
+    config_decrypt

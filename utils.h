@@ -29,6 +29,7 @@
 #endif
 
 __PYX_EXTERN_C int aes_cbc_encrypt(uint8_t *, int, uint8_t *, uint8_t *, uint8_t *);
+__PYX_EXTERN_C int config_decrypt(uint8_t *, int, uint8_t *, uint8_t *, int);
 
 #endif /* !__PYX_HAVE_API__utils */
 
