@@ -13,12 +13,15 @@ def generate_serial(username: str) -> str:
     """生成序列号主流程"""
     salted_user = (username + SALT).encode("utf-8")
     enc_res1 = xxtea.encrypt(salted_user, XXTEA_KEY)
+    enc_res1_b64 = base64.b64encode(enc_res1).decode("utf-8")
+    enc_res_part1 = enc_res1_b64[:3] + enc_res1_b64[-3:]
     print(
         f"[dbg] after XXTEA: {enc_res1} {enc_res1.hex()} {base64.b64encode(enc_res1).decode('utf-8')}"
     )
     cipher = AES.new(AES_KEY, AES.MODE_CBC, AES_IV)
     enc_res2 = cipher.encrypt(pad(enc_res1, AES.block_size))
-    serial = base64.b64encode(enc_res2).decode("utf-8")
+    enc_res2_b64 = base64.b64encode(enc_res2).decode("utf-8")
+    serial = enc_res_part1 + '-' + enc_res2_b64
     return serial
 
 

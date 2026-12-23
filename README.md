@@ -1,4 +1,16 @@
-## AHK Crackme Demo
+# 【网安浪着玩】AHK Crackme Demo
+
+## 运行效果
+
+注册失败的效果：
+
+![1-注册失败.png](./README_assets/1-注册失败.png)
+
+注册成功的效果：
+
+![2-注册成功.png](./README_assets/2-注册成功.png)
+
+## 引言
 
 最初的提示词：
 

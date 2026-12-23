@@ -19,6 +19,7 @@ DLL_PATH := A_ScriptDir "\utils.dll"
 JPG_SAVE_PATH := "hans7_wallpaper.jpg"
 CONFIG_DAT_PATH := A_ScriptDir . "\config.dat"
 CONFIG_AES_KEY := "114514Aes9810Key"
+SERIAL_INVALID_MSG := "序列号无效！"
 
 if !DllCall("LoadLibrary", "Str", DLL_PATH, "Ptr") {
     MsgBox("加载 " DLL_PATH " 失败`n", "AHK Crackme - 错误", "Icon!")
@@ -55,8 +56,18 @@ VerifySerial(*) {
 
         teaKey := StringToBytes(XXTEA_KEY_STR)
         dataBytesRes1 := XXTEA_Encrypt(dataBytes, teaKey)
+        encRes1B64 := Base64Enc(dataBytesRes1)
+        encResPart1 := SubStr(encRes1B64, 1, 3) . SubStr(encRes1B64, -3)
+
+        serialParts := StrSplit(serial, "-")
+        if (encResPart1 != serialParts[1]) {
+            MsgBox(SERIAL_INVALID_MSG, "AHK Crackme - 失败", "Icon!")
+            return
+        }
+
         aesEncBytes := AES_Encrypt_By_DLL(dataBytesRes1, AES_KEY_STR, AES_IV_STR)
-        computedSerial := Base64Enc(aesEncBytes)
+        encRes2B64 := Base64Enc(aesEncBytes)
+        computedSerial := encResPart1 . "-" . encRes2B64
 
         ; 这里 = 不区分大小写，而我在这里期望区分大小写
         if (computedSerial == serial) {
@@ -77,7 +88,7 @@ VerifySerial(*) {
                 MsgBox("壁纸解锁过程出错: " . e.Message, "AHK Crackme - 错误", "Icon!")
             }
         } else {
-            MsgBox("序列号无效！", "AHK Crackme - 失败", "Icon!")
+            MsgBox(SERIAL_INVALID_MSG, "AHK Crackme - 失败", "Icon!")
         }
     } catch as e {
         MsgBox("验证过程出错: " e.Message, "AHK Crackme - 错误", "Icon!")
